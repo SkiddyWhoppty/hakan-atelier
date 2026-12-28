@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>HAKAN Atelier | Impressum</title>
+        <meta name="robots" content="noindex" />
+        <link rel="stylesheet" href="../css/normalize.css" />
+        <link rel="stylesheet" href="../css/styles.css" />
+    </head>
+    <body>
+        <header>
+            <nav class="navigation-desktop">
+                <ul>
+                    <li><a href="../#about">Über uns</a></li>
+                    <li><a href="./leistung.html">Leistungen</a></li>
+                    <img
+                        src="../img/logo.png"
+                        alt="Logo Hakan Atelier"
+                        class="logo"
+                    />
+                    <li><a href="./kontakt.html">Kontakt</a></li>
+                    <button class="button-dark" onclick="toggleTranslation()">
+                        Eng/Ger
+                    </button>
+                </ul>
+            </nav>
+
+            <nav class="navigation-mobile">
+                <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+                <ul id="dropdown-menu" class="dropdown-menu">
+                    <li><a href="../#about">Über uns</a></li>
+                    <li><a href="./leistung.html">Leistungen</a></li>
+                    <li><a href="./kontakt.html">Kontakt</a></li>
+                    <button class="button-dark" onclick="toggleTranslation()">
+                        Eng/Ger
+                    </button>
+                </ul>
+                <a href="../index.html"
+                    ><img
+                        src="../img/logo.png"
+                        alt="Hakan Atelier Logo"
+                        class="mobile-logo"
+                /></a>
+            </nav>
+
+            <script>
+                function toggleMenu() {
+                    var menu = document.getElementById("dropdown-menu");
+                    if (menu.style.display === "block") {
+                        menu.style.display = "none";
+                    } else {
+                        menu.style.display = "block";
+                    }
+                }
+            </script>
+
+            <div id="google_translate_element" style="display: none"></div>
+
+            <script type="text/javascript">
+                function googleTranslateElementInit() {
+                    new google.translate.TranslateElement(
+                        { pageLanguage: "de", includedLanguages: "en,de" },
+                        "google_translate_element"
+                    );
+                }
+
+                function toggleTranslation() {
+                    var select = document.querySelector(".goog-te-combo");
+                    if (select) {
+                        select.value = select.value === "en" ? "de" : "en";
+                        select.dispatchEvent(new Event("change"));
+                    }
+                }
+            </script>
+
+            <script
+                type="text/javascript"
+                async
+                src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+            ></script>
+        </header>
+        <main id="impressum">
+            <section>
+                <article>
+                    <p><span>HAKAN Atelier</span></p>
+                    <p>Inhaberin: Name entfernt</p>
+                </article>
+                <article>
+                    <p>Musterstraße 1</p>
+                    <p>20000 Hamburg</p>
+                </article>
+                <article>
+                    <a href="tel:040 000000"
+                        ><span class="dick">040 000000</span></a
+                    >
+                    <a href="mailto:kontakt@example.com">kontakt@example.com</a>
+                </article>
+            </section>
+            <section>
+                <article>
+                    <p class="data-2">Urheberrecht</p>
+                    <p class="data-3">
+                        Falls nicht anders angegeben, unterliegen alle Seiten
+                        dieses Webangebotes dem Urheberrecht (Copyright). Dies
+                        gilt insbesondere für Texte, Bilder, Grafiken und
+                        Style-Dateien, einschließlich deren Anordnung auf den
+                        Websites. Eine Vervielfältigung oder Verwendung von
+                        Websites (oder von Teilen daraus) in anderen
+                        elektronischen oder gedruckten Publikationen und deren
+                        Veröffentlichung (auch im Internet) ist nur nach
+                        vorheriger Genehmigung gestattet. Weiterhin können
+                        Bilder, Grafiken, Text- oder sonstige Dateien ganz oder
+                        teilweise dem Urheberrecht Dritter unterliegen. Alle
+                        innerhalb des Internetangebotes genannten und ggf. durch
+                        Dritte geschützten Marken- und Warenzeichen unterliegen
+                        uneingeschränkt den Bestimmungen des jeweils gültigen
+                        Kennzeichenrechts und den Besitzrechten der jeweiligen
+                        eingetragenen Eigentümer. Allein aufgrund der bloßen
+                        Nennung in unserem Internetangebot ist nicht der Schluss
+                        zu ziehen, dass Markenzeichen nicht durch Rechte Dritter
+                        geschützt sind.
+                    </p>
+                    <p class="data-2">Haftungsausschluss</p>
+                    <p class="data-3">
+                        Der Autor hat alle in seinem Bereich bereitgestellten
+                        Informationen nach bestem Wissen und Gewissen erarbeitet
+                        und geprüft. Jedoch übernimmt der Autor keinerlei Gewähr
+                        für die Aktualität, Korrektheit, Vollständigkeit oder
+                        Qualität der bereitgestellten Informationen.
+                        Haftungsansprüche gegen den Autor, welche sich auf
+                        Schäden materieller oder ideeller Art beziehen, die
+                        durch die Nutzung oder Nichtnutzung der dargebotenen
+                        Informationen bzw. durch die Nutzung fehlerhafter und
+                        unvollständiger Informationen verursacht wurden, sind
+                        grundsätzlich ausgeschlossen, sofern seitens des Autors
+                        kein nachweislich vorsätzliches oder grob fahrlässiges
+                        Verschulden vorliegt. Alle Angebote sind freibleibend
+                        und unverbindlich. Der Autor behält es sich ausdrücklich
+                        vor, Teile der Seiten oder das gesamte Angebot ohne
+                        gesonderte Ankündigung zu verändern, zu ergänzen, zu
+                        löschen oder die Veröffentlichung zeitweise oder
+                        endgültig einzustellen.
+                    </p>
+                    <p class="data-2">Verweise und Links (Disclaimer)</p>
+                    <p class="data-3">
+                        Bei direkten oder indirekten Verweisen auf fremde
+                        Websites ("Hyperlinks"), die außerhalb des
+                        Verantwortungsbereiches des Autors liegen, würde eine
+                        Haftungsverpflichtung ausschließlich in dem Fall in
+                        Kraft treten, in dem der Autor von den Inhalten Kenntnis
+                        hat und es ihm technisch möglich und zumutbar wäre, die
+                        Nutzung im Falle rechtswidriger Inhalte zu verhindern.
+                        Der Autor erklärt hiermit ausdrücklich, dass zum
+                        Zeitpunkt der Linksetzung keine illegalen Inhalte auf
+                        den zu verlinkenden Seiten erkennbar waren. Auf die
+                        aktuelle und zukünftige Gestaltung, die Inhalte oder die
+                        Urheberschaft der gelinkten/verknüpften Seiten hat der
+                        Autor keinerlei Einfluss. Deshalb distanziert er sich
+                        hiermit ausdrücklich von allen Inhalten aller
+                        gelinkten/verknüpften Seiten, die nach der Linksetzung
+                        verändert wurden. Diese Feststellung gilt für alle
+                        innerhalb des eigenen Internetangebotes gesetzten Links
+                        und Verweise sowie für Fremdeinträge in vom Autor
+                        eingerichteten Gästebüchern, Diskussionsforen und
+                        Mailinglisten. Für illegale, fehlerhafte oder
+                        unvollständige Inhalte und insbesondere für Schäden, die
+                        aus der Nutzung oder Nichtnutzung solcherart
+                        dargebotener Informationen entstehen, haftet allein der
+                        Anbieter der Seite, auf welche verwiesen wurde, nicht
+                        derjenige, der über Links auf die jeweilige
+                        Veröffentlichung lediglich verweist.
+                    </p>
+                </article>
+            </section>
+        </main>
+        <footer>
+            <article class="info">
+                <a href="../index.html"
+                    ><img
+                        src="../img/logo-white.png"
+                        alt="Hakan Atelier Logo"
+                        id="footer-logo"
+                /></a>
+                <p>Musterstraße 1</p>
+                <p>20000 Hamburg</p>
+                <p>Deutschland</p>
+            </article>
+            <article class="info">
+                <a href="../site/kontakt.html"
+                    ><img
+                        src="../img/icons/phone.png"
+                        alt="Telefon"
+                        class="icon"
+                /></a>
+                <a href="tel:040 000000"
+                    ><span class="dick">040 000000</span></a
+                >
+                <a href="mailto:kontakt@example.com">kontakt@example.com</a>
+                <div id="legal">
+                    <a href="./impressum.html">Impressum</a>
+                    <p>|</p>
+                    <a href="./datenschutz.html">Datenschutz</a>
+                </div>
+            </article>
+            <article class="info">
+                <img src="../img/icons/clock.png" alt="Uhr" class="icon" />
+                <p><span>Mo-Fr</span> 09:00 - 19:00 Uhr</p>
+                <p><span>Sa</span> 09:00 - 16:00</p>
+                <p><span>So</span> geschlossen</p>
+            </article>
+        </footer>
+    </body>
+</html>

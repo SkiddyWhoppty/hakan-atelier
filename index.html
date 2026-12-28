@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>HAKAN Atelier</title>
+        <meta name="robots" content="noindex" />
+        <link rel="stylesheet" href="./css/normalize.css" />
+        <link rel="stylesheet" href="./css/styles.css" />
+    </head>
+    <body>
+        <header>
+            <nav class="navigation-desktop">
+                <ul>
+                    <li><a href="#about">Über uns</a></li>
+                    <li><a href="./site/leistung.html">Leistungen</a></li>
+                    <img
+                        src="./img/logo.png"
+                        alt="Logo Hakan Atelier"
+                        class="logo"
+                    />
+                    <li><a href="./site/kontakt.html">Kontakt</a></li>
+                    <button class="button-dark" onclick="toggleTranslation()">
+                        Eng/Ger
+                    </button>
+                </ul>
+            </nav>
+
+            <nav class="navigation-mobile">
+                <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+                <ul id="dropdown-menu" class="dropdown-menu">
+                    <li><a href="#about">Über uns</a></li>
+                    <li><a href="./site/leistung.html">Leistungen</a></li>
+                    <li><a href="./site/kontakt.html">Kontakt</a></li>
+                    <button class="button-dark" onclick="toggleTranslation()">
+                        Eng/Ger
+                    </button>
+                </ul>
+                <a href="./index.html"
+                    ><img
+                        src="./img/logo.png"
+                        alt="Hakan Atelier Logo"
+                        class="mobile-logo"
+                /></a>
+            </nav>
+
+            <script>
+                function toggleMenu() {
+                    var menu = document.getElementById("dropdown-menu");
+                    if (menu.style.display === "block") {
+                        menu.style.display = "none";
+                    } else {
+                        menu.style.display = "block";
+                    }
+                }
+            </script>
+
+            <div id="google_translate_element" style="display: none"></div>
+
+            <script type="text/javascript">
+                function googleTranslateElementInit() {
+                    new google.translate.TranslateElement(
+                        { pageLanguage: "de", includedLanguages: "en,de" },
+                        "google_translate_element"
+                    );
+                }
+
+                function toggleTranslation() {
+                    var select = document.querySelector(".goog-te-combo");
+                    if (select) {
+                        select.value = select.value === "en" ? "de" : "en";
+                        select.dispatchEvent(new Event("change"));
+                    }
+                }
+            </script>
+
+            <script
+                type="text/javascript"
+                async
+                src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+            ></script>
+
+            <div class="banner-img-3">
+                <article>
+                    <h1>Ihr Schneider-Atelier in HH-Eimsbüttel</h1>
+                    <a href="#about"
+                        ><button class="button-light">
+                            Erfahre jetzt mehr über uns
+                        </button></a
+                    >
+                </article>
+            </div>
+            <div class="slideshow-container">
+                <div class="slides">
+                    <div class="slide">
+                        <img src="./img/1slide1.jpg" alt="Schneider" />
+                    </div>
+                    <div class="slide">
+                        <img src="./img/1slide2.jpg" alt="Nähmaschine" />
+                    </div>
+                    <div class="slide">
+                        <img src="./img/1slide3.jpg" alt="Schaufensterpuppe" />
+                    </div>
+                    <div class="slide">
+                        <img src="./img/1slide4.jpg" alt="Schneider" />
+                    </div>
+                    <div class="slide">
+                        <img src="./img/1slide6.jpg" alt="Schaufensterpuppe" />
+                    </div>
+                    <div class="slide">
+                        <img src="./img/1slide5.jpg" alt="Nähmaschine" />
+                    </div>
+                </div>
+                <article>
+                    <h1>Ihr Schneider-Atelier in HH-Eimsbüttel</h1>
+                    <a href="#about"
+                        ><button class="button-light">
+                            Erfahre jetzt mehr über uns
+                        </button></a
+                    >
+                </article>
+            </div>
+            <script src="./js/slideshow.js"></script>
+        </header>
+        <main>
+            <section id="about">
+                <div id="blue-text">
+                    <p class="pos-top">seit 1991</p>
+                    <article class="image-frame">
+                        <img src="./img/hakan.jpg" alt="Hakan Atelier" />
+                    </article>
+                    <p class="pos-bottom">made in Hamburg</p>
+                </div>
+                <article id="info">
+                    <h3>Hakan Atelier</h3>
+                    <h2>Made in Hamburg</h2>
+                    <h4>- Qualität, die überzeugt!</h4>
+                    <p>
+                        Seit 1991 sind wir im Textilverkauf sowie in der
+                        Textilverarbeitung tätig. Unsere jahrzehntelange
+                        Erfahrung, kontinuierliche Investitionen in moderne
+                        Textilmaschinen und hochwertige Materialien haben uns zu
+                        einem Partner für zahlreiche Unternehmen gemacht. Durch
+                        enge Zusammenarbeit mit großen Firmen und erfolgreichen
+                        Projekten - darunter unser erster Partner Souleway -
+                        konnten wir unsere Produktion stetig ausbauen und
+                        optimieren.
+                    </p>
+                </article>
+                <div class="container">
+                    <div class="slide-wrapper">
+                        <button
+                            id="prev-slide"
+                            class="slide-button material-symbols-rounded"
+                        ></button>
+                        <ul class="image-list">
+                            <img
+                                class="image-item"
+                                src="./img/2slide1.jpg"
+                                alt="Weiße Tasche"
+                            />
+                            <img
+                                class="image-item"
+                                src="./img/2slide2.jpg"
+                                alt="Stoffe"
+                            />
+                            <img
+                                class="image-item"
+                                src="./img/2slide3.jpg"
+                                alt="Naehn an der Naehmaschiene"
+                            />
+                            <img
+                                class="image-item"
+                                src="./img/2slide4.jpg"
+                                alt="Blaue Tasche"
+                            />
+                            <img
+                                class="image-item"
+                                src="./img/2slide7.jpg"
+                                alt="Naehn an der Naehmaschiene"
+                            />
+                            <img
+                                class="image-item"
+                                src="./img/2slide5.jpg"
+                                alt="Schwarze Ledertasche"
+                            />
+                            <img
+                                class="image-item"
+                                src="./img/2slide8.jpg"
+                                alt="Naehn an mit der Hand"
+                            />
+                            <img
+                                class="image-item"
+                                src="./img/2slide6.jpg"
+                                alt="Gruene sporttasche"
+                            />
+                            <img
+                                class="image-item"
+                                src="./img/2slide9.jpg"
+                                alt="Naehn an der Naehmaschiene"
+                            />
+                        </ul>
+                        <button
+                            id="next-slide"
+                            class="slide-button material-symbols-rounded"
+                        ></button>
+                    </div>
+                    <div class="slider-scrollbar">
+                        <div class="scrollbar-track">
+                            <div class="scrollbar-thumb"></div>
+                        </div>
+                    </div>
+                </div>
+                <script src="./js/slideshow2.js"></script>
+            </section>
+            <div id="dress-background">
+                <h1>Es gibt nichts, das wir nicht ausführen können!</h1>
+            </div>
+            <section id="leistungen">
+                <article class="services">
+                    <h1>Unsere Leistungen</h1>
+                    <p>
+                        Wir bieten umfassende Dienstleistungen in der Produktion
+                        und Reparatur hochwertiger Textil- und Lederwaren an.
+                        Unser Angebot umfasst:
+                    </p>
+                    <ul>
+                        <li>
+                            <p class="count">01.</p>
+                            <img
+                                src="./img/icons/tailoring.png"
+                                alt="Naehmaschiene"
+                            />
+                            <p>Produkte in kleinen und großen Stückzahlen,</p>
+                        </li>
+                        <li>
+                            <p class="count">02.</p>
+                            <img
+                                src="./img/icons/alterations.png"
+                                alt="Aenderungen"
+                            />
+                            <p>
+                                Maßgeschneiderte fertigung nach individuellen
+                                Kundenwünschen
+                            </p>
+                        </li>
+                        <li>
+                            <p class="count">03.</p>
+                            <img
+                                src="./img/icons/clothing.png"
+                                alt="Kleidung"
+                            />
+                            <p>Reparaturen aller Art in hoher Stückzahl</p>
+                        </li>
+                        <li>
+                            <p class="count">04.</p>
+                            <img
+                                src="./img/icons/materials.png"
+                                alt="Materialien"
+                            />
+                            <p>
+                                Verarbeitung von Leder, Baumwolle, Canvas und
+                                vielen weiteren Materialien
+                            </p>
+                        </li>
+                        <li>
+                            <p class="count">05.</p>
+                            <img src="./img/icons/shoes.png" alt="Schuhe" />
+                            <p>
+                                Produktion von Taschen, Hosen, Jacken, Kleidern
+                                und mehr
+                            </p>
+                        </li>
+                    </ul>
+                    <p>
+                        Auf unserer 550 Quadratmeter großen Produktionsfläche in
+                        Hamburg fertigen wir mit 25 Mitarbeitenden auch
+                        Großaufträge termingerecht.
+                    </p>
+                    <div>
+                        <p>
+                            Dank unserer kontinuierlichen Investitionen in
+                            moderne Technik und unser erfahrenes Team können wir
+                            eine hohe Qualität und schnelle Umsetzung
+                            garantieren.
+                        </p>
+                        <a href="./site/leistung.html"
+                            ><button class="button-light">
+                                Sieh alle unsere Leistungen
+                            </button></a
+                        >
+                    </div>
+                </article>
+                <div>
+                    <p class="pos-top">Unsere</p>
+                    <article class="image-frame">
+                        <img
+                            src="./img/leistungen-2.jpg"
+                            alt="Mann am naehen"
+                        />
+                    </article>
+                    <p class="pos-bottom">Leistungen</p>
+                </div>
+            </section>
+            <section class="why">
+                <div id="reason-1">
+                    <img
+                        src="./img/icons/arrow-long-head.png"
+                        alt="Pfeil nach rechts"
+                        id="long-right"
+                        class="arrow"
+                    />
+                    <article class="reason-card">
+                        <h3>Qualität „Made in Hamburg“</h3>
+                        <p>Nachhaltige und hochwertige Produktion</p>
+                    </article>
+                    <img
+                        src="./img/icons/arrow-head-short.png"
+                        alt="Pfeil nach untent"
+                        id="short-down"
+                        class="arrow"
+                    />
+                </div>
+                <div id="reason-3">
+                    <article class="reason-card">
+                        <h3>Erfahrung & Kompetenz</h3>
+                        <p>Über 30 Jahre Expertise in der Textilverarbeitung</p>
+                    </article>
+
+                    <article id="mir-fallt-kein-name-ein">
+                        <img
+                            src="./img/logo-why.png"
+                            alt="Hakan Atelier Logo"
+                            id="logo-why"
+                        />
+                    </article>
+
+                    <article class="reason-card">
+                        <h3>Zuverlässigkeit & Partnerschaft</h3>
+                        <p>Enge Zusammenarbeit mit unseren Kunden</p>
+                    </article>
+                </div>
+                <div id="reason-2">
+                    <img
+                        src="./img/icons/arrow-head-short.png"
+                        alt="Pfeil nach oben"
+                        class="arrow"
+                    />
+                    <article class="reason-card">
+                        <h3>Flexibilität & Innovation</h3>
+                        <p>Individuelle Lösungen für jede Anforderung</p>
+                    </article>
+                    <img
+                        src="./img/icons/arrow-long-head.png"
+                        alt="Pfeil nach oben"
+                        class="arrow"
+                    />
+                </div>
+            </section>
+            <section class="kontakt">
+                <article class="image-frame">
+                    <!-- TODO: Change hakan img to correct one -->
+                    <img src="./img/kontakt.jpg" alt="Naehen" />
+                </article>
+                <article id="text-field">
+                    <h1>Bereit für hochwertige Textilprodutkion?</h1>
+                    <span id="line"></span>
+                    <p>
+                        Möchten Sie Ihre Produkte „Made in Hamburg“ fertigen
+                        lassen? Dann kontaktieren Sie uns gerne für ein
+                        unverbindliches Gespräch oder ein individuelles Angebot.
+                    </p>
+                    <a href="#"
+                        ><button class="button-dark">
+                            Kontaktieren Sie uns jetzt!
+                        </button></a
+                    >
+                </article>
+            </section>
+        </main>
+        <footer>
+            <article class="info">
+                <a href="./index.html"
+                    ><img
+                        src="./img/logo-white.png"
+                        alt="Hakan Atelier Logo"
+                        id="footer-logo"
+                /></a>
+                <p>Musterstraße 1</p>
+                <p>20000 Hamburg</p>
+                <p>Deutschland</p>
+            </article>
+            <article class="info">
+                <a href="./site/kontakt.html"
+                    ><img
+                        src="./img/icons/phone.png"
+                        alt="Telefon"
+                        class="icon"
+                /></a>
+                <a href="tel:040 000000"
+                    ><span class="dick">040 000000</span></a
+                >
+                <a href="mailto:kontakt@example.com">kontakt@example.com</a>
+                <div id="legal">
+                    <a href="./site/impressum.html">Impressum</a>
+                    <p>|</p>
+                    <a href="./site/datenschutz.html">Datenschutz</a>
+                </div>
+            </article>
+            <article class="info">
+                <img src="./img/icons/clock.png" alt="Uhr" class="icon" />
+                <p><span>Mo-Fr</span> 09:00 - 19:00 Uhr</p>
+                <p><span>Sa</span> 09:00 - 16:00</p>
+                <p><span>So</span> geschlossen</p>
+            </article>
+        </footer>
+    </body>
+</html>
