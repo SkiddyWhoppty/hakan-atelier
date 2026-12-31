@@ -1,22 +1,10 @@
-import {
-  animate,
-  AnimatePresence,
-  motion,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { animate, AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, type PointerEvent } from "react";
 import blueCloth from "../assets/img/blauer-stoff-maschine.jpg";
 import pouch from "../assets/img/blaue-tasche.jpg";
 import spools from "../assets/img/garnrollen.jpg";
 import shirts from "../assets/img/hemden.jpg";
-import measuring from "../assets/img/mass-nehmen.jpg";
 import needle from "../assets/img/nadel-blauer-stoff.jpg";
-import beigeCloth from "../assets/img/naehen-beiger-stoff.jpg";
-import brownCloth from "../assets/img/naehen-brauner-stoff.jpg";
 import darkCloth from "../assets/img/naehen-dunkler-stoff.jpg";
 import pins from "../assets/img/stecknadeln.jpg";
 import bolts from "../assets/img/stoffballen.jpg";
@@ -68,47 +56,44 @@ const slides: Slide[] = [
     ],
     swatch: pouch,
   },
-  {
-    id: "beige",
-    lengths: [
-      { src: beigeCloth, position: "62% 50%", zoom: 1.35 },
-      { src: brownCloth, position: "60% 50%", zoom: 1.42 },
-      { src: spools, position: "50% 50%" },
-    ],
-    swatch: measuring,
-  },
 ];
 
-const SECONDS_PER_SLIDE = 7;
+const DWELL = 7000; // ms a slide rests once it has unrolled
+const UNROLL = 1.8; // seconds
+const TOOTH_WIDTH = 30; // px
 const laneClass = ["", "hidden md:block", "hidden 3xl:block"] as const;
 
-type Change = { index: number; previous: number; direction: 1 | -1; count: number };
+type State = { from: number; to: number; target: number; direction: 1 | -1; running: boolean };
+type Action = { type: "step"; direction: 1 | -1 } | { type: "goTo"; index: number } | { type: "finished" };
+
+/**
+ * One transition runs at a time. Requests made meanwhile only move the target,
+ * so quick clicks never cut a half-unrolled slide short.
+ */
+function reduce(state: State, action: Action): State {
+  if (action.type === "finished") {
+    if (state.target === state.to) return { ...state, from: state.to, running: false };
+    return { ...state, from: state.to, to: state.target, running: true };
+  }
+  const target =
+    action.type === "goTo" ? action.index : (state.target + action.direction + slides.length) % slides.length;
+  const direction = action.type === "goTo" ? (target > state.target ? 1 : -1) : action.direction;
+  if (state.running) return { ...state, target, direction: target === state.to ? state.direction : direction };
+  if (target === state.to) return state;
+  return { from: state.to, to: target, target, direction, running: true };
+}
 
 export function HeroSlideshow() {
   const { t } = useLanguage();
   const reduced = useReducedMotion() ?? false;
   const section = useRef<HTMLElement>(null);
   const inView = useInView(section, { amount: 0.25 });
-  const [change, setChange] = useState<Change>({ index: 0, previous: 0, direction: 1, count: 0 });
+  const [state, dispatch] = useReducer(reduce, { from: 0, to: 0, target: 0, direction: 1, running: false });
   const [wantsPlay, setWantsPlay] = useState(!reduced);
   const [tabVisible, setTabVisible] = useState(true);
-  const progress = useMotionValue(0);
   const playing = wantsPlay && inView && tabVisible;
-  const { index } = change;
-
-  const goTo = useCallback((next: number, direction?: 1 | -1) => {
-    setChange((current) => {
-      const target = (next + slides.length) % slides.length;
-      if (target === current.index) return current;
-      return {
-        index: target,
-        previous: current.index,
-        direction: direction ?? (target > current.index ? 1 : -1),
-        count: current.count + 1,
-      };
-    });
-  }, []);
-  const step = useCallback((direction: 1 | -1) => goTo(index + direction, direction), [goTo, index]);
+  const step = useCallback((direction: 1 | -1) => dispatch({ type: "step", direction }), []);
+  const finished = useCallback(() => dispatch({ type: "finished" }), []);
 
   useEffect(() => {
     const update = () => setTabVisible(document.visibilityState === "visible");
@@ -116,22 +101,16 @@ export function HeroSlideshow() {
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
 
-  // The tape marker is the timer: when it reaches the next mark, the slide changes.
-  useLayoutEffect(() => progress.set(0), [change.count, progress]);
   useEffect(() => {
-    if (!playing) return;
-    const timer = animate(progress, 1, {
-      duration: SECONDS_PER_SLIDE * (1 - progress.get()),
-      ease: "linear",
-      onComplete: () => step(1),
-    });
-    return () => timer.stop();
-  }, [playing, change.count, progress, step]);
+    if (!playing || state.running) return;
+    const timer = setTimeout(() => step(1), DWELL);
+    return () => clearTimeout(timer);
+  }, [playing, state.running, state.to, step]);
 
-  // Fetch the next slide early so the cloth never unrolls empty.
+  // Fetch the other slides early so the cloth never unrolls empty.
   useEffect(() => {
-    for (const picture of slides[(index + 1) % slides.length]!.lengths) new Image().src = picture.src;
-  }, [index]);
+    for (const slide of slides) for (const picture of slide.lengths) new Image().src = picture.src;
+  }, []);
 
   // Arrow keys work while the hero is on screen and nothing else wants them.
   useEffect(() => {
@@ -161,8 +140,7 @@ export function HeroSlideshow() {
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(event.clientY - start.y)) step(dx < 0 ? 1 : -1);
   };
 
-  const slide = slides[index]!;
-  const text = t.hero.slides[slide.id];
+  const slide = slides[state.to]!;
 
   return (
     <section
@@ -174,15 +152,11 @@ export function HeroSlideshow() {
       onPointerUp={onPointerUp}
       onPointerCancel={() => (swipeStart.current = null)}
     >
-      <div className="absolute inset-0 grid md:grid-cols-[46fr_54fr] 3xl:grid-cols-[32fr_36fr_32fr]">
-        {laneClass.map((className, lane) => (
-          <Length key={lane} lane={lane} change={change} alt={lane === 0 ? text.alt : ""} className={className} />
-        ))}
-      </div>
+      <Cloth state={state} alt={t.hero.slides[slide.id].alt} onFinished={finished} />
 
-      <div className="page relative mt-auto flex items-end justify-between gap-12 pb-8 md:pb-12">
-        <div>
-          <h1 className="text-[clamp(2.9rem,14.5vw,5.5rem)] leading-[1] md:text-[clamp(4rem,7.6vw,7.25rem)] md:whitespace-nowrap">
+      <div className="page relative mt-auto flex flex-col gap-8 pb-8 md:pb-14 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+        <div className="min-w-0">
+          <h1 className="text-[clamp(2.9rem,14.5vw,5.5rem)] leading-[1] md:w-max md:text-[clamp(4rem,7.6vw,7.25rem)] md:whitespace-nowrap">
             {t.hero.titleLines.map((line, i) => (
               <span key={i} className="-mb-[0.06em] block overflow-hidden pb-[0.14em]">
                 <motion.span
@@ -204,32 +178,50 @@ export function HeroSlideshow() {
             </ButtonLink>
           </div>
         </div>
-        <Swatch src={slide.swatch} alt={text.swatch} id={slide.id} />
-      </div>
 
-      <div className="relative">
-        <div className="page flex items-center justify-between gap-4 pb-4">
-          <p className="font-display text-xl leading-tight lg:sr-only" aria-live={wantsPlay ? "off" : "polite"}>
-            {text.name}
-          </p>
-          <div className="ml-auto flex shrink-0 gap-2.5">
-            <button type="button" className="knob" onClick={() => step(-1)} aria-label={t.hero.prev}>
-              <ArrowLeft />
-            </button>
-            <button
-              type="button"
-              className="knob"
-              onClick={() => setWantsPlay((value) => !value)}
-              aria-label={wantsPlay ? t.hero.pause : t.hero.play}
-            >
-              {wantsPlay ? <Pause /> : <Play />}
-            </button>
-            <button type="button" className="knob" onClick={() => step(1)} aria-label={t.hero.next}>
-              <ArrowRight />
-            </button>
+        <div className="flex shrink-0 flex-col items-end gap-9">
+          <Swatch src={slide.swatch} alt={t.hero.slides[slide.id].swatch} id={slide.id} />
+          <div className="flex w-full items-center justify-between gap-5 lg:w-auto">
+            <ol className="-ml-1.5 flex">
+              {slides.map(({ id }, i) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    aria-label={fill(t.hero.goTo, { n: i + 1, total: slides.length })}
+                    aria-current={i === state.target ? "true" : undefined}
+                    onClick={() => dispatch({ type: "goTo", index: i })}
+                    className="group grid h-9 place-items-center px-1.5"
+                  >
+                    <span
+                      className={`block h-1 rounded-full bg-beige transition-[width,opacity] duration-500 ${
+                        i === state.target ? "w-9" : "w-5 opacity-45 group-hover:opacity-90"
+                      }`}
+                    />
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <div className="flex shrink-0 gap-2.5">
+              <button type="button" className="knob" onClick={() => step(-1)} aria-label={t.hero.prev}>
+                <ArrowLeft />
+              </button>
+              <button
+                type="button"
+                className="knob"
+                onClick={() => setWantsPlay((value) => !value)}
+                aria-label={wantsPlay ? t.hero.pause : t.hero.play}
+              >
+                {wantsPlay ? <Pause /> : <Play />}
+              </button>
+              <button type="button" className="knob" onClick={() => step(1)} aria-label={t.hero.next}>
+                <ArrowRight />
+              </button>
+            </div>
+            <p className="sr-only" aria-live={wantsPlay ? "off" : "polite"}>
+              {fill(t.hero.goTo, { n: state.target + 1, total: slides.length })}
+            </p>
           </div>
         </div>
-        <Tape index={index} progress={progress} onSelect={goTo} />
       </div>
     </section>
   );
@@ -243,52 +235,65 @@ const Glaze = () => (
   />
 );
 
-/** One length of cloth. The next photo unrolls over the last one along a pinked edge. */
-function Length({ lane, change, alt, className }: { lane: number; change: Change; alt: string; className: string }) {
+/** All lengths of a slide share one sheet and one cutting edge, so they always move together. */
+function Cloth({ state, alt, onFinished }: { state: State; alt: string; onFinished: () => void }) {
   const reduced = useReducedMotion();
+  const box = useRef<HTMLDivElement>(null);
+  const teeth = useRef(48);
   const unrolled = useMotionValue(1);
-  const shape = change.direction === 1 ? pinkedDrop : pinkedRise;
-  const clipPath = useTransform(unrolled, (v) => (v >= 1 ? "none" : shape(v, 26)));
-  // The selvedge runs a little ahead of the photo and shows as a beige strip.
-  const selvedge = useTransform(unrolled, (v) => (v <= 0 || v >= 1 ? "inset(100%)" : shape(Math.min(1, v + 0.016), 26)));
+  const shape = state.direction === 1 ? pinkedDrop : pinkedRise;
+  const clipPath = useTransform(unrolled, (v) => (v >= 1 ? "none" : shape(v, teeth.current)));
+  // The selvedge runs a little ahead of the photos and shows as a beige strip.
+  const selvedge = useTransform(unrolled, (v) =>
+    v <= 0 || v >= 1 ? "inset(100%)" : shape(Math.min(1, v + 0.014), teeth.current),
+  );
 
   useLayoutEffect(() => {
-    if (change.count === 0 || reduced) {
+    if (!state.running) {
       unrolled.set(1);
       return;
     }
+    if (reduced) {
+      unrolled.set(1);
+      onFinished();
+      return;
+    }
+    // An even number of teeth puts a notch exactly on the centre seam.
+    teeth.current = Math.max(6, Math.round((box.current?.offsetWidth ?? 1440) / TOOTH_WIDTH / 6) * 6);
     unrolled.set(0);
-    const order = change.direction === 1 ? lane : 2 - lane;
-    const run = animate(unrolled, 1, { duration: 1.25, delay: order * 0.16, ease: [0.72, 0, 0.18, 1] });
+    const run = animate(unrolled, 1, { duration: UNROLL, ease: [0.6, 0, 0.35, 1], onComplete: onFinished });
     return () => run.stop();
-  }, [change, lane, reduced, unrolled]);
-
-  const next = slides[change.index]!.lengths[lane]!;
-  const last = slides[change.previous]!.lengths[lane]!;
-  const zoom = next.zoom ?? 1;
-  const scale = useTransform(unrolled, (v) => zoom * (1.1 - 0.1 * v));
+  }, [state.running, state.from, state.to, reduced, unrolled, onFinished]);
 
   return (
-    <div className={`relative overflow-hidden ${className}`}>
-      <img src={last.src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: last.position, scale: last.zoom ?? 1, transformOrigin: "50% 100%" }} />
-      <Glaze />
+    <div ref={box} data-cloth className="absolute inset-0">
+      <Sheet slide={slides[state.from]!} alt="" />
       <motion.div aria-hidden="true" className="absolute inset-0 bg-beige" style={{ clipPath: selvedge }} />
-      <motion.div className="absolute inset-0 overflow-hidden" style={{ clipPath }}>
-        <motion.img
-          src={next.src}
-          alt={alt}
-          draggable={false}
-          className="h-full w-full object-cover"
-          style={{ objectPosition: next.position, scale, transformOrigin: "50% 100%" }}
-        />
-        <Glaze />
+      <motion.div className="absolute inset-0" style={{ clipPath }}>
+        <Sheet slide={slides[state.to]!} alt={alt} />
       </motion.div>
-      {lane > 0 && (
-        <div
-          aria-hidden="true"
-          className="absolute inset-y-0 left-[5px] w-[1.5px] bg-[repeating-linear-gradient(180deg,var(--color-beige)_0_11px,transparent_11px_18px)] opacity-80"
-        />
-      )}
+      {/* Seams sit centred on the edges between the lengths: 1/2, or 1/3 and 2/3 */}
+      <div aria-hidden="true" data-seam className="hero-seam left-1/2 hidden md:block 3xl:left-1/3" />
+      <div aria-hidden="true" data-seam className="hero-seam left-2/3 hidden 3xl:block" />
+    </div>
+  );
+}
+
+function Sheet({ slide, alt }: { slide: Slide; alt: string }) {
+  return (
+    <div className="absolute inset-0 grid md:grid-cols-2 3xl:grid-cols-3">
+      {slide.lengths.map((picture, lane) => (
+        <div key={lane} data-lane className={`relative overflow-hidden ${laneClass[lane]}`}>
+          <img
+            src={picture.src}
+            alt={lane === 0 ? alt : ""}
+            draggable={false}
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{ objectPosition: picture.position, scale: picture.zoom ?? 1, transformOrigin: "50% 100%" }}
+          />
+          <Glaze />
+        </div>
+      ))}
     </div>
   );
 }
@@ -297,14 +302,14 @@ const swatchShape = pinkedSwatch(17, 20);
 
 function Swatch({ src, alt, id }: { src: string; alt: string; id: string }) {
   return (
-    <div className="relative hidden h-[15.5rem] w-[13rem] shrink-0 lg:block">
+    <div className="relative hidden h-[11rem] w-[9.25rem] shrink-0 lg:block xl:h-[15.5rem] xl:w-[13rem]">
       <AnimatePresence initial={false}>
         <motion.div
           key={id}
           className="absolute inset-0 drop-shadow-[0_14px_18px_rgb(15_22_32/0.45)]"
           style={{ transformOrigin: "50% 6%" }}
           initial={{ opacity: 0, rotate: 14, y: -30 }}
-          animate={{ opacity: 1, rotate: 3, y: 0, transition: { type: "spring", stiffness: 130, damping: 11, delay: 0.55 } }}
+          animate={{ opacity: 1, rotate: 3, y: 0, transition: { type: "spring", stiffness: 90, damping: 13, delay: 1 } }}
           exit={{ opacity: 0, rotate: -10, y: 60, transition: { duration: 0.4, ease: "easeIn" } }}
         >
           <img src={src} alt={alt} draggable={false} className="h-full w-full object-cover" style={{ clipPath: swatchShape }} />
@@ -315,38 +320,6 @@ function Swatch({ src, alt, id }: { src: string; alt: string; id: string }) {
           </svg>
         </motion.div>
       </AnimatePresence>
-    </div>
-  );
-}
-
-function Tape({ index, progress, onSelect }: { index: number; progress: MotionValue<number>; onSelect: (next: number) => void }) {
-  const { t } = useLanguage();
-  // Kept as a motion value so a slide change moves the marker without a re-render lag.
-  const position = useMotionValue(index);
-  const covered = useTransform([position, progress], ([at = 0, v = 0]: number[]) => `${((at + v) / slides.length) * 100}%`);
-  useLayoutEffect(() => position.set(index), [index, position]);
-  return (
-    <div className="relative">
-      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] bg-cloth/45 mix-blend-multiply" style={{ width: covered }} />
-      <motion.div aria-hidden="true" className="pointer-events-none absolute -top-2 bottom-0 z-[2] w-[3px] -translate-x-1/2 bg-cloth" style={{ left: covered }} />
-      <ol className="tape grid grid-cols-4">
-        {slides.map((slide, i) => (
-          <li key={slide.id} className="border-l border-night first:border-l-0">
-            <button
-              type="button"
-              aria-label={fill(t.hero.goTo, { n: i + 1, total: slides.length, name: t.hero.slides[slide.id].name })}
-              aria-current={i === index ? "true" : undefined}
-              onClick={() => onSelect(i)}
-              className="relative z-[3] flex h-12 w-full items-end gap-3 px-3 pb-1.5 text-left leading-none transition-colors hover:bg-cloth/25 focus-visible:outline-offset-[-4px] focus-visible:outline-night active:bg-cloth/45 md:px-5"
-            >
-              <span className="font-display text-xl leading-none">{i + 1}</span>
-              <span className={`hidden truncate pb-px text-[0.9375rem] leading-tight lg:block ${i === index ? "font-semibold" : ""}`}>
-                {t.hero.slides[slide.id].name}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ol>
     </div>
   );
 }
