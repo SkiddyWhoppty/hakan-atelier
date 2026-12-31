@@ -15,7 +15,7 @@ const titleKeys: Record<string, keyof Dictionary["meta"]["titles"]> = {
 
 export function Layout() {
   const { t } = useLanguage();
-  const { pathname, key } = useLocation();
+  const { pathname, key, state } = useLocation();
   const navigation = useNavigationType();
   const main = useRef<HTMLElement>(null);
   const firstVisit = useRef(true);
@@ -27,13 +27,14 @@ export function Layout() {
   useLayoutEffect(() => {
     const first = firstVisit.current;
     firstVisit.current = false;
+    if ((state as { stay?: boolean } | null)?.stay) return; // switching a view inside the page
     if (pathname === "/ueber-uns") {
       document.getElementById("atelier")?.scrollIntoView();
     } else if (!first && navigation !== "POP") {
       window.scrollTo(0, 0);
     }
     if (!first) main.current?.focus({ preventScroll: true });
-  }, [key, pathname, navigation]);
+  }, [key, pathname, navigation, state]);
 
   return (
     <MotionConfig reducedMotion="user">

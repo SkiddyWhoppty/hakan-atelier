@@ -254,37 +254,20 @@
       100% 7px;
     background-repeat: no-repeat;
   }
-  .tape-range {
-    appearance: none;
-    height: 2rem;
-    cursor: grab;
-    border-radius: 2px;
+  .progress-stitches {
+    background: radial-gradient(circle at 3px 50%, var(--color-beige) 2.9px, transparent 3.1px),
+      radial-gradient(circle at 17px 50%, var(--color-beige) 2.9px, transparent 3.1px),
+      linear-gradient(90deg, transparent 3px, var(--color-beige) 3px 17px, transparent 17px);
+    background-size: 28px 100%;
   }
-  .tape-range:active {
-    cursor: grabbing;
-  }
-  .tape-range::-webkit-slider-thumb {
-    appearance: none;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    border: 3px solid var(--color-night);
-    background:
-      radial-gradient(circle at 38% 38%, var(--color-night) 0 2.4px, transparent 3px),
-      radial-gradient(circle at 62% 38%, var(--color-night) 0 2.4px, transparent 3px),
-      radial-gradient(circle at 38% 62%, var(--color-night) 0 2.4px, transparent 3px),
-      radial-gradient(circle at 62% 62%, var(--color-night) 0 2.4px, transparent 3px), var(--color-sky);
-    transition: transform 200ms;
-  }
-  .tape-range::-moz-range-thumb {
-    width: 2.2rem;
-    height: 2.2rem;
-    border-radius: 50%;
-    border: 3px solid var(--color-night);
-    background: var(--color-sky);
-  }
-  .tape-range:hover::-webkit-slider-thumb {
-    transform: rotate(45deg);
+
+  .hero-seam {
+    position: absolute;
+    inset-block: 0;
+    width: 2px;
+    margin-left: -1px;
+    opacity: 0.85;
+    background: repeating-linear-gradient(180deg, var(--color-beige) 0 13px, transparent 13px 21px);
   }
 
   .rail::-webkit-scrollbar {
@@ -328,6 +311,300 @@
   }
   .field[aria-invalid="true"] {
     border-color: var(--color-alarm);
+  }
+
+  /* ---------- Contact forms ---------- */
+  .step-button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-night);
+    transition:
+      background-color 160ms,
+      color 160ms,
+      transform 120ms;
+  }
+  .step-button:not(:disabled):hover {
+    background: var(--color-night);
+    color: var(--color-beige);
+  }
+  .step-button:not(:disabled):active {
+    transform: scale(0.9);
+  }
+  .step-button:disabled {
+    opacity: 0.35;
+  }
+  .select-arrow {
+    appearance: none;
+    cursor: pointer;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%231f2937' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 5 5 5 5-5'/%3E%3C/svg%3E")
+      no-repeat right 0.1em center / 14px;
+  }
+  .select-arrow option {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    background: #fffdf6;
+    color: var(--color-night);
+  }
+
+  /* A stitched frame that is sewn round the active field */
+  .cell-stitch {
+    position: absolute;
+    inset: 5px;
+    width: calc(100% - 10px);
+    height: calc(100% - 10px);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .cell-stitch rect {
+    fill: none;
+    stroke: var(--color-cloth);
+    stroke-width: 2.5;
+    stroke-dasharray: 9 6;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: opacity 160ms;
+  }
+
+  /* 1: order ticket */
+  .ticket-top {
+    padding-top: 1.5rem;
+    clip-path: polygon(2.25rem 0, calc(100% - 2.25rem) 0, 100% 2.25rem, 100% 100%, 0 100%, 0 2.25rem);
+  }
+  .ticket-stub {
+    position: relative;
+    /* half-round notches at both ends of the perforation */
+    mask: radial-gradient(circle 11px at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle 11px at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  }
+  .ticket-stub::before {
+    content: "";
+    position: absolute;
+    inset: -2px 20px auto;
+    height: 5px;
+    background: radial-gradient(circle, var(--color-night) 2.2px, transparent 2.6px) 0 0 / 12px 5px repeat-x;
+  }
+  .ticket-cell:last-child {
+    border-bottom: 0;
+  }
+  .ticket-cell:focus-within {
+    background: #fffdf6;
+  }
+  .ticket-cell:focus-within .cell-stitch rect {
+    opacity: 1;
+    animation: sew-cell 1.1s linear infinite;
+  }
+  .ticket-cell:has([aria-invalid="true"]):not(:focus-within) .cell-stitch rect {
+    stroke: var(--color-alarm);
+    opacity: 1;
+  }
+  .ticket-input {
+    width: 100%;
+    min-height: 2.75rem;
+    background-color: transparent;
+    font-size: 1.375rem;
+    line-height: 1.4;
+    outline: none;
+  }
+  .ticket-lines {
+    display: block;
+    margin-top: 0.25rem;
+    line-height: 2.5rem;
+    resize: vertical;
+    background-image: repeating-linear-gradient(transparent 0 calc(2.5rem - 1.5px), rgb(31 41 55 / 0.22) 0 2.5rem);
+    background-attachment: local;
+  }
+  .tick-box path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      stroke-dashoffset 220ms,
+      opacity 1ms;
+  }
+  .tick-box path:last-child {
+    transition-delay: 160ms;
+  }
+  .tick input:checked ~ .tick-box path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  .tick:hover .tick-box rect {
+    fill: var(--color-sky);
+  }
+  .tick input:focus-visible ~ .tick-box {
+    outline: 2.5px solid var(--color-night);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  /* 2: step by step */
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.75rem;
+    padding: 0.9rem 0.5rem;
+    border-radius: 3px;
+    background: var(--color-beige);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 180ms,
+      color 180ms,
+      transform 160ms;
+  }
+  .tile:hover {
+    background: #fffdf6;
+    transform: translateY(-2px);
+  }
+  .tile:active {
+    transform: scale(0.97);
+  }
+  .tile:has(:checked) {
+    background: var(--color-night);
+    color: var(--color-beige);
+  }
+  .tile:has(:checked) .cell-stitch rect {
+    stroke: var(--color-sky);
+    stroke-width: 2;
+    opacity: 1;
+  }
+  .tile:has(:focus-visible) {
+    outline: 3px solid var(--color-night);
+    outline-offset: 3px;
+  }
+  .tile-drawing path {
+    stroke-dasharray: 1;
+  }
+  .tile:has(:checked) .tile-drawing path {
+    animation: draw 900ms ease-out;
+  }
+  .weave {
+    --tooth: 8px;
+    width: 4.5rem;
+    height: 4rem;
+  }
+  .weave-leather {
+    background:
+      radial-gradient(circle at 30% 40%, rgb(255 255 255 / 0.14) 1px, transparent 1.6px) 0 0 / 7px 6px,
+      radial-gradient(circle at 70% 60%, rgb(0 0 0 / 0.3) 1.2px, transparent 1.8px) 0 0 / 5px 7px,
+      #6d4a35;
+  }
+  .weave-cotton {
+    background:
+      repeating-linear-gradient(90deg, rgb(100 138 189 / 0.55) 0 8px, transparent 8px 16px),
+      repeating-linear-gradient(0deg, rgb(100 138 189 / 0.55) 0 8px, transparent 8px 16px), #fffdf6;
+  }
+  .weave-canvas {
+    background:
+      repeating-linear-gradient(90deg, rgb(70 55 30 / 0.32) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(0deg, rgb(70 55 30 / 0.32) 0 1px, transparent 1px 4px), #d3c5a0;
+  }
+  .weave-other {
+    background: repeating-linear-gradient(135deg, var(--color-cloth) 0 6px, #41639a 6px 12px);
+  }
+
+  /* 3: letter */
+  .letter {
+    padding: clamp(1.5rem, 5vw, 3.25rem);
+    border: 12px solid;
+    border-image: repeating-linear-gradient(
+        -45deg,
+        var(--color-cloth) 0 16px,
+        var(--color-beige) 16px 28px,
+        var(--color-sky) 28px 44px,
+        var(--color-beige) 44px 56px
+      )
+      12;
+    background: var(--color-beige) padding-box;
+  }
+  .gap {
+    display: inline-grid;
+    min-width: 2.2ch;
+    max-width: 100%;
+    vertical-align: baseline;
+    line-height: 1.45;
+    color: #35558a;
+    background: repeating-linear-gradient(90deg, var(--color-cloth) 0 9px, transparent 9px 14px) 0 100% / 100% 2.5px no-repeat;
+    transition: background-color 160ms;
+  }
+  .gap > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .gap-size {
+    visibility: hidden;
+    overflow: hidden;
+    padding-inline: 0.25em;
+    white-space: pre;
+  }
+  .gap input,
+  .gap select {
+    /* no width of their own: the hidden copy of the text sets it */
+    width: 0;
+    min-width: 100%;
+    padding-inline: 0.25em;
+    border-radius: 0;
+    background-color: transparent;
+    outline: none;
+    text-overflow: ellipsis;
+  }
+  .gap ::placeholder,
+  .letter-lines::placeholder {
+    color: rgb(31 41 55 / 0.62);
+    opacity: 1;
+  }
+  .gap:not([data-filled]) select {
+    color: rgb(31 41 55 / 0.62);
+  }
+  .gap:hover {
+    background-color: rgb(176 199 220 / 0.4);
+  }
+  .gap:focus-within {
+    background-color: var(--color-sky);
+    background-image: linear-gradient(var(--color-night), var(--color-night));
+  }
+  .gap[data-invalid] {
+    background-image: repeating-linear-gradient(90deg, var(--color-alarm) 0 9px, transparent 9px 14px);
+  }
+  .letter-lines {
+    display: block;
+    width: 100%;
+    color: #35558a;
+    font-size: 1.375rem;
+    line-height: 2.75rem;
+    outline: none;
+    resize: vertical;
+    background: repeating-linear-gradient(transparent 0 calc(2.75rem - 2px), var(--color-cloth) 0 2.75rem) local;
+  }
+  .letter-lines:focus {
+    background-color: rgb(176 199 220 / 0.45);
+  }
+  .letter-lines[aria-invalid="true"] {
+    background-image: repeating-linear-gradient(transparent 0 calc(2.75rem - 2px), var(--color-alarm) 0 2.75rem);
+  }
+}
+
+@keyframes sew-cell {
+  to {
+    stroke-dashoffset: -15;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
