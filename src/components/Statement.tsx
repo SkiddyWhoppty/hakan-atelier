@@ -16,10 +16,10 @@ const NARROW = {
 /** Where the loop begins and ends on the thread. */
 const LOOP = [0.42, 0.8] as const;
 /** Share of the thread that may be pulled per second, so a fast wheel cannot skip it. The loop takes its time. */
-const TOP_SPEED = 0.55;
-const LOOP_SPEED = 0.26;
-/** Scroll position to pulled thread: most of the way belongs to the loop, and the finished thread rests before the section leaves. */
-const pullAt = transform([0, 0.2, 0.62, 0.74], [0.03, LOOP[0], LOOP[1], 1]);
+const TOP_SPEED = 1.2;
+const LOOP_SPEED = 0.7;
+/** Scroll position to pulled thread: the needle always answers the wheel, and the thread is finished shortly before the section leaves. */
+const pullAt = transform([0, 0.3, 0.74, 0.9], [0.03, LOOP[0], LOOP[1], 1]);
 
 /** The promise of the studio. The section stays pinned while a thread is pulled through a loop. */
 export function Statement() {
@@ -35,13 +35,13 @@ export function Statement() {
     const now = pulled.get();
     const gap = pullAt(scrollYProgress.get()) - now;
     if (Math.abs(gap) < 0.0004) return;
-    const move = gap * Math.min(1, dt * 5);
+    const move = gap * Math.min(1, dt * 9);
     const limit = now > LOOP[0] && now < LOOP[1] ? LOOP_SPEED : TOP_SPEED;
     pulled.set(now + Math.sign(move) * Math.min(Math.abs(move), limit * dt));
   });
 
   return (
-    <section ref={track} data-statement className={`on-night ${reduced ? "" : "h-[360svh]"}`}>
+    <section ref={track} data-statement className={`on-night ${reduced ? "" : "h-[210svh]"}`}>
       <div className={`flex flex-col justify-center overflow-hidden py-24 ${reduced ? "" : "sticky top-0 h-svh"}`}>
         <div className="page">
           <p className="max-w-[17ch] font-display text-[clamp(2.4rem,min(6.6vw,11svh),6.25rem)] leading-[1.04] font-semibold text-balance">
