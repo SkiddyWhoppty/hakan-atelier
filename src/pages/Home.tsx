@@ -16,8 +16,8 @@ export function Home() {
       <About />
       <section className="on-night overflow-x-clip py-20 md:py-28">
         <Gallery />
-        <Statement />
       </section>
+      <Statement />
       <Offer />
       <Why />
       <CallToAction />

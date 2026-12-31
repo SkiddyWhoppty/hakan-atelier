@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import logo from "../assets/img/logo-white.png";
@@ -14,7 +14,9 @@ export function Header() {
   const toggle = useRef<HTMLButtonElement>(null);
   const { scrollY, scrollYProgress } = useScroll();
   const [solid, setSolid] = useState(false);
-  const sewn = useTransform(scrollYProgress, (v) => `inset(0 ${(1 - v) * 100}% 0 0)`);
+  const eased = useSpring(scrollYProgress, { stiffness: 160, damping: 30, restDelta: 0.0005 });
+  const travelled = reduced ? scrollYProgress : eased;
+  const needleAt = useTransform(travelled, (v) => `calc(${Math.min(1, Math.max(0, v))} * (100% - 3.25rem))`);
 
   useMotionValueEvent(scrollY, "change", (y) => setSolid(y > 24));
   useEffect(() => setOpen(false), [key]);
@@ -96,7 +98,20 @@ export function Header() {
             </button>
           </div>
         </div>
-        {solid && <motion.div aria-hidden="true" className="seam absolute inset-x-0 bottom-0 text-sky" style={{ clipPath: sewn }} />}
+        {/* Scroll progress: thick stitches with the needle at their tip, on their own navy band */}
+        <div
+          aria-hidden="true"
+          data-progress
+          className={`overflow-hidden transition-[height,opacity] duration-300 ${solid && !open ? "h-4 opacity-100" : "h-0 opacity-0"}`}
+        >
+          <div className="relative h-3">
+            <motion.div className="progress-stitches absolute top-[3px] left-0 h-1.5" style={{ width: needleAt }} />
+            <motion.svg viewBox="0 0 52 12" className="absolute top-0 h-3 w-[3.25rem]" style={{ left: needleAt }}>
+              <path d="M0 6C1 2 6 1.6 12 2.4L52 6 12 9.6C6 10.4 1 10 0 6Z" fill="var(--color-sky)" />
+              <path d="M4 6h7" stroke="var(--color-night)" strokeWidth="2" strokeLinecap="round" />
+            </motion.svg>
+          </div>
+        </div>
       </div>
 
       <AnimatePresence>
