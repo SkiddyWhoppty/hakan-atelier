@@ -2,6 +2,8 @@
 
 A responsive website for a tailoring studio in Hamburg. The original was built in 2025 as a static HTML, CSS and JavaScript site. In 2026 it was rebuilt in React with AI assistance.
 
+**[Open the website](https://skiddywhoppty.github.io/hakan-atelier/)**
+
 ![Home page](docs/home.jpg)
 
 ## What's in it
