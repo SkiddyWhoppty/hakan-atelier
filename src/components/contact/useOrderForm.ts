@@ -34,8 +34,8 @@ function check(values: Values, fields: readonly Field[]): Errors {
 }
 
 /**
- * State shared by the three contact form designs. Errors appear once a group
- * of fields has been submitted and disappear as soon as the entry is fixed.
+ * State of the contact form. Errors appear once the form
+ * has been submitted and disappear as soon as the entry is fixed.
  * Nothing is sent anywhere.
  */
 export function useOrderForm() {

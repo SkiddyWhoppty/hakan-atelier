@@ -11,7 +11,7 @@ A responsive website for a tailoring studio in Hamburg. The original was built i
 - Picture gallery with momentum: throw the coat button or the pictures and they roll on. Also works with the keyboard.
 - A pinned section where a needle pulls its thread through a loop while you scroll
 - German and English, switchable in the header. The choice is remembered.
-- Contact form in three designs to choose from (`#/kontakt?form=1`, `2` or `3`), all with validation. None of them sends anything.
+- Contact form designed as an order ticket: boxes are ticked with cross-stitches and the stub tears off on submit. It validates but doesn't send anything.
 - Support for reduced motion, keyboard use and screens from 360 px
 
 ## Built with

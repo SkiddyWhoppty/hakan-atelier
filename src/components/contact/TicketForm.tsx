@@ -8,7 +8,7 @@ import { typedKeys, useOrderForm, type Field, type OrderForm, type Piece } from 
 
 const fields = ["name", "email", "piece", "quantity", "material", "task", "message"] as const;
 
-/** Design 1: the ticket that is pinned to a garment, with a sewn-in label and a stub to tear off. */
+/** The order ticket that is pinned to a garment, with a sewn-in label and a stub to tear off. */
 export function TicketForm() {
   const { t, language } = useLanguage();
   const form = useOrderForm();
@@ -92,7 +92,7 @@ export function TicketForm() {
                 </option>
                 {typedKeys(text.pieces).map((id) => (
                   <option key={id} value={id}>
-                    {text.pieces[id].label}
+                    {text.pieces[id]}
                   </option>
                 ))}
               </select>
@@ -206,7 +206,7 @@ function Ticks<F extends "material" | "task">({
   form: OrderForm;
   field: F;
   label: string;
-  options: Record<string, { label: string }>;
+  options: Record<string, string>;
   className?: string;
 }) {
   return (
@@ -230,7 +230,7 @@ function Ticks<F extends "material" | "task">({
               <path pathLength="1" d="M7 7 21 21" stroke="var(--color-cloth)" strokeWidth="4" />
               <path pathLength="1" d="M21 7 7 21" stroke="var(--color-cloth)" strokeWidth="4" />
             </svg>
-            {option.label}
+            {option}
           </label>
         ))}
       </div>
