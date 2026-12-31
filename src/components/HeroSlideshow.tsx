@@ -59,7 +59,7 @@ const slides: Slide[] = [
 ];
 
 const DWELL = 7000; // ms a slide rests once it has unrolled
-const UNROLL = 1.8; // seconds
+const UNROLL = 2.4; // seconds
 const TOOTH_WIDTH = 30; // px
 const laneClass = ["", "hidden md:block", "hidden 3xl:block"] as const;
 
@@ -243,7 +243,8 @@ function Cloth({ state, alt, onFinished }: { state: State; alt: string; onFinish
   const unrolled = useMotionValue(1);
   const shape = state.direction === 1 ? pinkedDrop : pinkedRise;
   const clipPath = useTransform(unrolled, (v) => (v >= 1 ? "none" : shape(v, teeth.current)));
-  // The selvedge runs a little ahead of the photos and shows as a beige strip.
+  // The selvedge runs a little ahead of the photos and shows as a blue strip,
+  // so the beige headline stays readable while the edge passes behind it.
   const selvedge = useTransform(unrolled, (v) =>
     v <= 0 || v >= 1 ? "inset(100%)" : shape(Math.min(1, v + 0.014), teeth.current),
   );
@@ -261,14 +262,14 @@ function Cloth({ state, alt, onFinished }: { state: State; alt: string; onFinish
     // An even number of teeth puts a notch exactly on the centre seam.
     teeth.current = Math.max(6, Math.round((box.current?.offsetWidth ?? 1440) / TOOTH_WIDTH / 6) * 6);
     unrolled.set(0);
-    const run = animate(unrolled, 1, { duration: UNROLL, ease: [0.6, 0, 0.35, 1], onComplete: onFinished });
+    const run = animate(unrolled, 1, { duration: UNROLL, ease: [0.45, 0, 0.35, 1], onComplete: onFinished });
     return () => run.stop();
   }, [state.running, state.from, state.to, reduced, unrolled, onFinished]);
 
   return (
     <div ref={box} data-cloth className="absolute inset-0">
       <Sheet slide={slides[state.from]!} alt="" />
-      <motion.div aria-hidden="true" className="absolute inset-0 bg-beige" style={{ clipPath: selvedge }} />
+      <motion.div aria-hidden="true" className="absolute inset-0 bg-cloth" style={{ clipPath: selvedge }} />
       <motion.div className="absolute inset-0" style={{ clipPath }}>
         <Sheet slide={slides[state.to]!} alt={alt} />
       </motion.div>
@@ -300,6 +301,7 @@ function Sheet({ slide, alt }: { slide: Slide; alt: string }) {
 
 const swatchShape = pinkedSwatch(17, 20);
 
+/** Stays pinned; only its cloth changes, at the moment the cutting edge passes behind it. */
 function Swatch({ src, alt, id }: { src: string; alt: string; id: string }) {
   return (
     <div className="relative hidden h-[11rem] w-[9.25rem] shrink-0 lg:block xl:h-[15.5rem] xl:w-[13rem]">
@@ -307,10 +309,10 @@ function Swatch({ src, alt, id }: { src: string; alt: string; id: string }) {
         <motion.div
           key={id}
           className="absolute inset-0 drop-shadow-[0_14px_18px_rgb(15_22_32/0.45)]"
-          style={{ transformOrigin: "50% 6%" }}
-          initial={{ opacity: 0, rotate: 14, y: -30 }}
-          animate={{ opacity: 1, rotate: 3, y: 0, transition: { type: "spring", stiffness: 90, damping: 13, delay: 1 } }}
-          exit={{ opacity: 0, rotate: -10, y: 60, transition: { duration: 0.4, ease: "easeIn" } }}
+          style={{ rotate: 3 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: 0.5, delay: UNROLL * 0.48 } }}
+          exit={{ opacity: 0, transition: { duration: 0.3, delay: UNROLL * 0.48 + 0.4 } }}
         >
           <img src={src} alt={alt} draggable={false} className="h-full w-full object-cover" style={{ clipPath: swatchShape }} />
           <svg aria-hidden="true" viewBox="0 0 40 40" className="absolute -top-3 left-1/2 w-10 -translate-x-1/2 overflow-visible">
