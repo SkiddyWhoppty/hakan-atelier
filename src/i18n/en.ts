@@ -48,18 +48,18 @@ export const en: Dictionary = {
         swatch: "Rolls of fabric seen from the cut edge",
       },
       shirts: {
-        name: "Shirts",
-        alt: "White, blue and checked shirts on a clothes rail, next to a half-finished jacket on a tailor's dummy",
+        name: "Shirts and pins",
+        alt: "White, blue and checked shirts on a clothes rail, next to hands pinning a pattern piece to blue fabric",
         swatch: "Stacked lengths of fabric in navy and cream",
       },
-      pins: {
-        name: "Pinning and sewing",
-        alt: "Hands pinning a pattern piece to blue fabric, next to dark fabric being guided through a machine",
+      blue: {
+        name: "Blue and dark fabrics",
+        alt: "Blue fabric running through a sewing machine, next to dark fabric being guided under the needle",
         swatch: "Navy pouch with a brass zip",
       },
-      cloth: {
-        name: "Under the machine",
-        alt: "Blue fabric running through a sewing machine, next to hands guiding beige fabric under the needle",
+      beige: {
+        name: "Beige and brown fabrics",
+        alt: "Hands guiding beige fabric under a needle, next to brown fabric being sewn",
         swatch: "Measuring tape around a waist",
       },
     },
@@ -79,6 +79,7 @@ export const en: Dictionary = {
     roledescription: "carousel",
     prev: "Scroll back",
     next: "Scroll forward",
+    position: "Position in the gallery",
     hint: "Drag, swipe or use the arrow keys to browse.",
     items: {
       backpack: { caption: "Backpack in light canvas", alt: "Light roll-top backpack with a leather strap" },
@@ -222,8 +223,6 @@ export const en: Dictionary = {
   },
   footer: {
     note: "Portfolio copy, not the studio’s official website.",
-    legal: "Legal",
-    top: "Back to top",
   },
   notFound: {
     title: "The thread broke here",

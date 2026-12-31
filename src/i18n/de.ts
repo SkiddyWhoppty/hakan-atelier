@@ -48,18 +48,18 @@ export const de = {
         swatch: "Stoffrollen, von der Schnittkante gesehen",
       },
       shirts: {
-        name: "Hemden",
-        alt: "Hemden in Weiß, Blau und Karo auf einer Kleiderstange, daneben ein halbfertiges Jackett auf einer Schneiderpuppe",
+        name: "Hemden und Nadeln",
+        alt: "Hemden in Weiß, Blau und Karo auf einer Kleiderstange, daneben stecken Hände ein Schnittteil auf blauem Stoff fest",
         swatch: "Gestapelte Stoffbahnen in Dunkelblau und Creme",
       },
-      pins: {
-        name: "Stecken und Nähen",
-        alt: "Hände stecken ein Schnittteil auf blauem Stoff fest, daneben wird dunkler Stoff unter der Maschine geführt",
+      blue: {
+        name: "Blaue und dunkle Stoffe",
+        alt: "Blauer Stoff läuft durch eine Nähmaschine, daneben wird dunkler Stoff unter die Nadel geführt",
         swatch: "Dunkelblaue Tasche mit Messingreißverschluss",
       },
-      cloth: {
-        name: "Unter der Maschine",
-        alt: "Blauer Stoff läuft durch eine Nähmaschine, daneben führen Hände beigen Stoff unter die Nadel",
+      beige: {
+        name: "Beige und braune Stoffe",
+        alt: "Hände führen beigen Stoff unter eine Nadel, daneben wird brauner Stoff genäht",
         swatch: "Maßband an einer Taille",
       },
     },
@@ -79,6 +79,7 @@ export const de = {
     roledescription: "Karussell",
     prev: "Zurück blättern",
     next: "Weiter blättern",
+    position: "Position in der Galerie",
     hint: "Ziehen, wischen oder mit den Pfeiltasten blättern.",
     items: {
       backpack: { caption: "Rucksack aus hellem Canvas", alt: "Heller Rolltop-Rucksack mit Lederriemen" },
@@ -223,8 +224,6 @@ export const de = {
   },
   footer: {
     note: "Portfolio-Kopie, nicht die offizielle Website des Ateliers.",
-    legal: "Rechtliches",
-    top: "Nach oben",
   },
   notFound: {
     title: "Hier ist der Faden gerissen",
