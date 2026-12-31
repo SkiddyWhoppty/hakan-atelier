@@ -1,0 +1,374 @@
+@import "tailwindcss";
+@import "@fontsource-variable/hanken-grotesk";
+
+@font-face {
+  font-family: "Playfair Display";
+  src: url("./assets/fonts/PlayfairDisplay-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@theme {
+  --color-night: #1f2937;
+  --color-night-deep: #17202c;
+  --color-cloth: #648abd;
+  --color-sky: #b0c7dc;
+  --color-beige: #f8f4e6;
+  --color-alarm: #9b2c2c;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --breakpoint-3xl: 100rem;
+}
+
+@layer base {
+  html {
+    background: var(--color-night);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-beige);
+    color: var(--color-night);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-cloth);
+    color: var(--color-night-deep);
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus, var(--color-cloth));
+    outline-offset: 4px;
+  }
+  main:focus {
+    outline: none;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .page {
+    width: 100%;
+    max-width: 104rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 5vw, 5rem);
+  }
+  .on-night {
+    --focus: var(--color-sky);
+    background-color: var(--color-night);
+    color: var(--color-beige);
+  }
+
+  /* ---------- Buttons: a woven label with a running stitch ---------- */
+  .btn {
+    --face: var(--color-beige);
+    --ink: var(--color-night);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.5rem;
+    padding: 0.8rem 1.9rem;
+    border-radius: 3px;
+    background: var(--face);
+    color: var(--ink);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--face) 62%, #000);
+    transition:
+      transform 160ms cubic-bezier(0.3, 0.7, 0.3, 1),
+      box-shadow 160ms cubic-bezier(0.3, 0.7, 0.3, 1),
+      background-color 200ms;
+  }
+  .btn svg {
+    position: absolute;
+    inset: 5px;
+    width: calc(100% - 10px);
+    height: calc(100% - 10px);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .btn rect {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.25;
+    stroke-dasharray: 7 5;
+    opacity: 0.45;
+    transition: opacity 200ms;
+  }
+  .btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 color-mix(in srgb, var(--face) 62%, #000);
+  }
+  .btn:active rect {
+    stroke-dasharray: 4 8;
+  }
+  .btn-night {
+    --face: var(--color-night);
+    --ink: var(--color-beige);
+  }
+  .btn-outline {
+    --face: transparent;
+    --ink: var(--color-beige);
+    box-shadow: none;
+  }
+  .btn-outline svg {
+    inset: 1px;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
+  }
+  .btn-outline rect {
+    opacity: 0.8;
+  }
+  @media (hover: hover) {
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 color-mix(in srgb, var(--face) 62%, #000);
+    }
+    .btn:hover:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+    .btn:hover rect {
+      opacity: 1;
+      animation: sew 900ms linear infinite;
+    }
+    .btn:not(.btn-night, .btn-outline):hover {
+      --face: #fffdf6;
+    }
+    .btn-night:hover {
+      --face: #2a3850;
+    }
+    .btn-outline:hover {
+      background: color-mix(in srgb, var(--color-night) 70%, transparent);
+      box-shadow: none;
+    }
+  }
+  .btn:focus-visible rect {
+    opacity: 1;
+  }
+
+  /* Round controls look like a coat button: rim, stitched ring, icon */
+  .knob {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    flex: none;
+    border-radius: 999px;
+    background: var(--color-beige);
+    color: var(--color-night);
+    transition:
+      transform 160ms,
+      background-color 200ms;
+  }
+  .knob::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: inherit;
+    border: 1.25px dashed currentColor;
+    opacity: 0.4;
+    transition:
+      transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 200ms;
+  }
+  .knob:active {
+    transform: scale(0.92);
+  }
+  .knob:disabled {
+    opacity: 0.4;
+  }
+  @media (hover: hover) {
+    .knob:not(:disabled):hover {
+      background: var(--color-sky);
+    }
+    .knob:not(:disabled):hover::before {
+      transform: rotate(60deg);
+      opacity: 0.9;
+    }
+  }
+
+  /* Text links: loose stitches that pull tight on hover */
+  .stitch-link {
+    padding-block: 0.25rem;
+    background-image: linear-gradient(currentColor, currentColor),
+      repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 11px);
+    background-size:
+      0% 1.5px,
+      100% 1.5px;
+    background-position:
+      0 100%,
+      0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 350ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .stitch-link.is-quiet {
+    background-image: linear-gradient(currentColor, currentColor),
+      linear-gradient(transparent, transparent);
+  }
+  .stitch-link:hover,
+  .stitch-link:focus-visible,
+  .stitch-link:active {
+    background-size:
+      100% 1.5px,
+      100% 1.5px;
+  }
+  .stitch-link.is-quiet[aria-current="page"] {
+    background-image: linear-gradient(currentColor, currentColor),
+      repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 11px);
+  }
+
+  .seam {
+    height: 1.5px;
+    background: repeating-linear-gradient(90deg, currentColor 0 9px, transparent 9px 15px);
+  }
+
+  /* ---------- Measuring tape ---------- */
+  .tape {
+    background-color: var(--color-beige);
+    color: var(--color-night);
+    background-image:
+      repeating-linear-gradient(90deg, var(--color-night) 0 1px, transparent 1px 50px),
+      repeating-linear-gradient(90deg, rgb(31 41 55 / 0.55) 0 1px, transparent 1px 10px);
+    background-size:
+      100% 13px,
+      100% 7px;
+    background-repeat: no-repeat;
+  }
+  .tape-range {
+    appearance: none;
+    height: 2rem;
+    cursor: grab;
+    border-radius: 2px;
+  }
+  .tape-range:active {
+    cursor: grabbing;
+  }
+  .tape-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 3px solid var(--color-night);
+    background:
+      radial-gradient(circle at 38% 38%, var(--color-night) 0 2.4px, transparent 3px),
+      radial-gradient(circle at 62% 38%, var(--color-night) 0 2.4px, transparent 3px),
+      radial-gradient(circle at 38% 62%, var(--color-night) 0 2.4px, transparent 3px),
+      radial-gradient(circle at 62% 62%, var(--color-night) 0 2.4px, transparent 3px), var(--color-sky);
+    transition: transform 200ms;
+  }
+  .tape-range::-moz-range-thumb {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    border: 3px solid var(--color-night);
+    background: var(--color-sky);
+  }
+  .tape-range:hover::-webkit-slider-thumb {
+    transform: rotate(45deg);
+  }
+
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail {
+    scrollbar-width: none;
+  }
+
+  /* Pinking-shear edge between two cloths */
+  .pinked {
+    --tooth: 18px;
+    clip-path: none;
+    mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / var(--tooth)
+        calc(var(--tooth) / 2) repeat-x,
+      linear-gradient(#000 0 0) 0 50% / 100% calc(100% - var(--tooth) + 1px) no-repeat,
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / var(--tooth)
+        calc(var(--tooth) / 2) repeat-x;
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 3px;
+    border: 1.5px solid rgb(31 41 55 / 0.55);
+    background: #fffdf6;
+    padding: 0.8rem 1rem;
+    color: var(--color-night);
+    transition:
+      border-color 160ms,
+      box-shadow 160ms;
+  }
+  .field:hover {
+    border-color: var(--color-night);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-night);
+    border-style: dashed;
+    box-shadow: 0 0 0 3px var(--color-cloth);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-alarm);
+  }
+}
+
+@keyframes sew {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+/* ---------- Page change: the new page is unrolled over the old one ---------- */
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: unroll 750ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+@keyframes unroll {
+  from {
+    clip-path: var(--unroll-from);
+  }
+  to {
+    clip-path: var(--unroll-to);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
