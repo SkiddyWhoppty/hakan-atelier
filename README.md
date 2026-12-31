@@ -1,10 +1,12 @@
 # HAKAN Atelier
 
-A responsive website for a tailoring studio in Hamburg. The original was built in 2025 as a static HTML, CSS and JavaScript site. In 2026 it was rebuilt in React with AI assistance.
+A website concept for a tailoring studio in Hamburg. I built the original in 2025 as a static HTML, CSS and JavaScript site, for a competition between classes at BS17, Hamburg's vocational school for media and communication. The studio does not use it. In 2026 it was rebuilt in React with AI assistance.
 
 **[Open the website](https://skiddywhoppty.github.io/hakan-atelier/)**
 
-![Home page](docs/home.jpg)
+![Home page on a desktop and the gallery on a phone](docs/home.jpg)
+
+![Contact page with the order ticket](docs/contact.jpg)
 
 ## What's in it
 
