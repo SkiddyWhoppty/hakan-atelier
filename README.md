@@ -7,10 +7,11 @@ A responsive website for a tailoring studio in Hamburg. The original was built i
 ## What's in it
 
 - Home, services, contact, imprint and privacy pages
-- Full-screen hero slideshow with autoplay, pause, previous/next, swipe, arrow keys and a measuring tape that shows the progress. Slides change like cloth unrolling along a pinked edge.
-- Picture gallery that can be dragged, swiped or moved with the keyboard
+- Full-screen hero slideshow with autoplay, pause, previous/next, swipe and arrow keys. Slides change like cloth unrolling along a pinked edge.
+- Picture gallery with momentum: throw the coat button or the pictures and they roll on. Also works with the keyboard.
+- A pinned section where a needle pulls its thread through a loop while you scroll
 - German and English, switchable in the header. The choice is remembered.
-- Contact form with validation. It doesn't send anything.
+- Contact form in three designs to choose from (`#/kontakt?form=1`, `2` or `3`), all with validation. None of them sends anything.
 - Support for reduced motion, keyboard use and screens from 360 px
 
 ## Built with
