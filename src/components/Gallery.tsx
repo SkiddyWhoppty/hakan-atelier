@@ -1,5 +1,5 @@
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity, type MotionValue } from "motion/react";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { motion, useMotionValueEvent, useReducedMotion, useSpring, useTransform, useVelocity, type MotionValue } from "motion/react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import pouch from "../assets/img/blaue-tasche.jpg";
 import leather from "../assets/img/ledertasche.jpg";
 import beige from "../assets/img/naehen-beiger-stoff.jpg";
@@ -11,6 +11,7 @@ import pins from "../assets/img/stecknadeln.jpg";
 import bolts from "../assets/img/stoffballen.jpg";
 import type { Dictionary } from "../i18n/de";
 import { useLanguage } from "../i18n/LanguageContext";
+import { useMomentum } from "../lib/useMomentum";
 import { ArrowLeft, ArrowRight } from "./Icons";
 
 type Item = { id: keyof Dictionary["gallery"]["items"]; src: string; width: number; height: number; drop: number };
@@ -28,61 +29,83 @@ const items: Item[] = [
   { id: "brown", src: brown, width: 540, height: 405, drop: 40 },
 ];
 
-/** Pictures hang from a rail and swing a little when it moves. */
+const THUMB = 48; // px
+
+/** Pictures hang from a rail and swing when it moves. Rail and button share one momentum. */
 export function Gallery() {
   const { t } = useLanguage();
-  const reduced = useReducedMotion();
   const rail = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const { scrollX } = useScroll({ container: rail });
-  const velocity = useVelocity(scrollX);
-  const swing = useSpring(useTransform(velocity, [-2500, 0, 2500], [-5, 0, 5]), { stiffness: 90, damping: 7, mass: 0.6 });
+  const track = useRef<HTMLDivElement>(null);
+  const roll = useMomentum(rail);
+  const { position, overshoot } = roll;
+  const [percent, setPercent] = useState(0);
+  const [holding, setHolding] = useState<"rail" | "button" | null>(null);
+  const swing = useSpring(useTransform(useVelocity(position), [-2500, 0, 2500], [-5, 0, 5]), {
+    stiffness: 90,
+    damping: 7,
+    mass: 0.6,
+  });
+  const pulled = useTransform(overshoot, (v) => -v);
 
-  const read = useCallback(() => {
-    const el = rail.current;
-    if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    setPosition(max > 0 ? Math.round((el.scrollLeft / max) * 100) : 0);
-  }, []);
+  // How far the button travels on the tape, and how far it has to turn for that.
+  const travel = () => (track.current?.clientWidth ?? THUMB) - THUMB;
+  const buttonX = useTransform(position, (v) => {
+    const max = roll.limit();
+    return max > 0 ? (v / max) * travel() : 0;
+  });
+  const buttonTurn = useTransform(buttonX, (x) => (x / (THUMB / 2)) * (180 / Math.PI));
+
+  useMotionValueEvent(position, "change", (v) => {
+    const max = roll.limit();
+    setPercent(max > 0 ? Math.round(Math.min(1, Math.max(0, v / max)) * 100) : 0);
+  });
   useEffect(() => {
-    read();
-    window.addEventListener("resize", read);
-    return () => window.removeEventListener("resize", read);
-  }, [read]);
+    const onResize = () => {
+      roll.stop();
+      roll.place(Math.min(roll.limit(), rail.current?.scrollLeft ?? 0));
+      buttonX.set((position.get() / Math.max(1, roll.limit())) * travel());
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [buttonX, position, roll]);
 
-  const behavior: ScrollBehavior = reduced ? "auto" : "smooth";
-  const page = (direction: 1 | -1) => {
-    const el = rail.current;
-    if (el) el.scrollBy({ left: direction * Math.max(280, el.clientWidth * 0.6), behavior });
-  };
+  const page = (direction: 1 | -1) =>
+    roll.glideTo(position.get() + direction * Math.max(280, (rail.current?.clientWidth ?? 0) * 0.6));
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
     page(event.key === "ArrowRight" ? 1 : -1);
   };
 
-  // Touch scrolls natively; this adds dragging for the mouse.
-  const drag = useRef({ x: 0, left: 0, speed: 0, time: 0 });
-  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse" || event.button !== 0) return;
+  const start = useRef({ x: 0, at: 0, ratio: 1 });
+  const hold = (what: "rail" | "button", event: PointerEvent<HTMLDivElement>) => {
+    const at = roll.grab(); // grabbing always stops the roll
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    // Touch scrolls the rail natively, with the momentum of the device.
+    if (what === "rail" && event.pointerType !== "mouse") return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { x: event.clientX, left: event.currentTarget.scrollLeft, speed: 0, time: event.timeStamp };
-    setDragging(true);
+    const ratio = what === "rail" ? -1 : roll.limit() / Math.max(1, travel());
+    start.current = { x: event.clientX, at, ratio };
+    if (what === "button") {
+      const box = event.currentTarget.getBoundingClientRect();
+      const x = event.clientX - box.left - THUMB / 2;
+      // Pressing next to the button brings it to the pointer first.
+      if (Math.abs(x - buttonX.get()) > THUMB / 2) {
+        start.current.at = Math.min(travel(), Math.max(0, x)) * ratio;
+        roll.place(start.current.at);
+      }
+    }
+    setHolding(what);
   };
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
-    const el = event.currentTarget;
-    const before = el.scrollLeft;
-    el.scrollLeft = drag.current.left - (event.clientX - drag.current.x);
-    const elapsed = Math.max(1, event.timeStamp - drag.current.time);
-    drag.current.speed = 0.6 * drag.current.speed + 0.4 * ((el.scrollLeft - before) / elapsed);
-    drag.current.time = event.timeStamp;
+  const move = (event: PointerEvent<HTMLDivElement>) => {
+    if (!holding) return;
+    const { x, at, ratio } = start.current;
+    roll.drag(at + (event.clientX - x) * ratio, event.timeStamp);
   };
-  const endDrag = (event: PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
-    setDragging(false);
-    event.currentTarget.scrollBy({ left: drag.current.speed * 260, behavior });
+  const letGo = (event: PointerEvent<HTMLDivElement>) => {
+    if (!holding) return;
+    setHolding(null);
+    roll.release(event.timeStamp);
   };
 
   return (
@@ -90,10 +113,10 @@ export function Gallery() {
       <div className="page flex flex-wrap items-end justify-between gap-6">
         <h2 className="text-[clamp(2.25rem,5vw,4.25rem)]">{t.gallery.title}</h2>
         <div className="flex gap-2.5">
-          <button type="button" className="knob" onClick={() => page(-1)} disabled={position <= 0} aria-label={t.gallery.prev}>
+          <button type="button" className="knob" onClick={() => page(-1)} disabled={percent <= 0} aria-label={t.gallery.prev}>
             <ArrowLeft />
           </button>
-          <button type="button" className="knob" onClick={() => page(1)} disabled={position >= 100} aria-label={t.gallery.next}>
+          <button type="button" className="knob" onClick={() => page(1)} disabled={percent >= 100} aria-label={t.gallery.next}>
             <ArrowRight />
           </button>
         </div>
@@ -104,34 +127,64 @@ export function Gallery() {
         tabIndex={0}
         role="group"
         aria-label={t.gallery.hint}
-        onScroll={read}
+        onScroll={roll.sync}
+        onWheel={roll.stop}
         onKeyDown={onKeyDown}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        className={`rail relative mt-10 overflow-x-auto overflow-y-hidden select-none focus-visible:outline-offset-[-3px] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+        onPointerDown={(event) => hold("rail", event)}
+        onPointerMove={move}
+        onPointerUp={letGo}
+        onPointerCancel={letGo}
+        className={`rail relative mt-10 overflow-x-auto overflow-y-hidden select-none before:sticky before:left-0 before:block before:h-[5px] before:bg-sky focus-visible:outline-offset-[-3px] ${holding === "rail" ? "cursor-grabbing" : "cursor-grab"}`}
       >
-        <ul className="relative flex w-max items-start gap-8 px-[clamp(1.25rem,5vw,5rem)] pb-8 before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-sky md:gap-12">
-          {items.map((item) => (
-            <Hanger key={item.id} item={item} swing={swing} />
-          ))}
-        </ul>
+        {/* The wrapper keeps the scroll range constant while the row is pulled past an end */}
+        <div className="w-max overflow-x-clip">
+          <motion.ul style={{ x: pulled }} className="flex w-max items-start gap-8 px-[clamp(1.25rem,5vw,5rem)] pb-8 md:gap-12">
+            {items.map((item) => (
+              <Hanger key={item.id} item={item} swing={swing} />
+            ))}
+          </motion.ul>
+        </div>
       </div>
 
-      <div className="page mt-4">
-        <input
-          type="range"
-          min={0}
-          max={100}
-          value={position}
-          aria-label={t.gallery.position}
-          onChange={(event) => {
-            const el = rail.current;
-            if (el) el.scrollLeft = (Number(event.target.value) / 100) * (el.scrollWidth - el.clientWidth);
-          }}
-          className="tape tape-range w-full"
-        />
+      <div className="page mt-6">
+        <div
+          ref={track}
+          data-track
+          onPointerDown={(event) => hold("button", event)}
+          onPointerMove={move}
+          onPointerUp={letGo}
+          onPointerCancel={letGo}
+          className={`relative flex h-12 touch-pan-y items-center select-none ${holding === "button" ? "cursor-grabbing" : "cursor-grab"}`}
+        >
+          <div aria-hidden="true" className="tape h-8 w-full rounded-[2px]" />
+          {/* The range carries keyboard and screen reader use; the coat button is its visible handle. */}
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={2}
+            value={percent}
+            aria-label={t.gallery.position}
+            onChange={(event) => {
+              roll.stop();
+              roll.place((Number(event.target.value) / 100) * roll.limit());
+            }}
+            className="tape-range peer pointer-events-none absolute inset-0 w-full opacity-0"
+          />
+          <motion.div
+            aria-hidden="true"
+            data-button
+            style={{ x: buttonX, rotate: buttonTurn, scale: holding === "button" ? 0.94 : 1, width: THUMB, height: THUMB }}
+            className="pointer-events-none absolute left-0 rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-sky"
+          >
+            <svg viewBox="0 0 48 48" className="h-full w-full">
+              <circle cx="24" cy="24" r="22.5" fill="var(--color-sky)" stroke="var(--color-night)" strokeWidth="3" />
+              <circle cx="24" cy="24" r="15.5" fill="none" stroke="var(--color-night)" strokeWidth="1.4" opacity="0.4" />
+              <path d="M19 19 29 29" stroke="var(--color-cloth)" strokeWidth="3" />
+              {[19, 29].flatMap((x) => [19, 29].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.7" fill="var(--color-night)" />))}
+            </svg>
+          </motion.div>
+        </div>
       </div>
     </div>
   );
